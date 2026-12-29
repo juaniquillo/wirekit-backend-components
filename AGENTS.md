@@ -33,6 +33,19 @@ An opinionated Laravel package, kept small, idiomatic, and easy to install, test
 - `tests/ArchTest.php` bans `dd()`, `ddd()`, `env()` and `exit()`, and requires strict types.
 - Type coverage is gated at 100% — type every parameter, return value and property.
 
+## Adapter pattern
+
+This package is a WireKit-flavoured adapter over `juaniquillo/laravel-backend-component`, mirroring `juaniquillo/flux-backend-components`:
+
+- `WirekitBackendComponent` (`src/WirekitBackendComponent.php`) clones the Flux component: `HasContent`, `HasPath`, `HasProps`, `HasSettings`, `IsBackendComponent`, `IsThemeable` traits, default theme manager, renders through `backend-component::_utilities.resolve-third-party-component`. The only package-specific decision is `getContext()` hardcoded to `'wirekit::'` — a custom `wirekit.prefix` app config is unsupported.
+- `WirekitComponentEnum` is generated from the installed `vendor/pushery/wirekit/resources/views/components/` tree: `/` becomes `.` in values, internal `partials.*` views are excluded, and case names are uppercased with non-alphanumerics as `_`. Sole collision: `button-group` → `BUTTON_GROUP`, `button.group` → `BUTTON_SUB_GROUP`. Regenerate it from the vendor tree (not GitHub `main`) whenever the `pushery/wirekit` constraint moves.
+- Scalar props travel as attributes; rich values (booleans, arrays, objects) go through `HasProps` and stay out of `toArray()`.
+
+## Testing
+
+- `Tests\TestCase` registers Livewire, WireKit, and Laravel Backend Components providers alongside ours, and shares an empty `ViewErrorBag` (WireKit views expect `$errors`).
+- Render tests use `$this->blade('{{ $component }}', ['component' => $component])` and assert real WireKit markup (`<button`, `data-wk-prose-skip`, `wk-card-body`).
+
 ## Workbench
 
 `workbench/` is a disposable Laravel app wired through `testbench.yaml`. Use it to poke at the

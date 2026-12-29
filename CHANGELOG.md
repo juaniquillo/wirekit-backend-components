@@ -7,3 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `WirekitBackendComponent`, a `juaniquillo/laravel-backend-component` adapter for WireKit, hardcoded to the `wirekit::` view context.
+- `WirekitComponentEnum` with a typed case for every public `pushery/wirekit` component (internal `partials.*` views excluded).
+- `WirekitComponentFactory` and `WirekitLocalThemeComponentFactory` factories.
+
