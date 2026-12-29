@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `WirekitUITableUtil` for building complete WireKit tables from head/body arrays.
+- `WirekitAccordionUtil` for building WireKit accordions from keyed items.
+- `WirekitTabsUtil` for building server-selected WireKit tab bars (`tabs.list` / `tabs.tab`).
+
+## [0.1.0] - 2026-12-29
+
+### Added
+
 - `WirekitBackendComponent`, a `juaniquillo/laravel-backend-component` adapter for WireKit, hardcoded to the `wirekit::` view context.
 - `WirekitComponentEnum` with a typed case for every public `pushery/wirekit` component (internal `partials.*` views excluded).
 - `WirekitComponentFactory` and `WirekitLocalThemeComponentFactory` factories.

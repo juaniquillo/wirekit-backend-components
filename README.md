@@ -36,6 +36,7 @@ What this package adds on top:
 - `WirekitBackendComponent`: the component class, hardcoded to the `wirekit::` view context
 - `WirekitComponentEnum`: every public WireKit component as a typed case (`BUTTON`, `CARD_BODY`, `ACCORDION_ITEM`, …)
 - `WirekitComponentFactory` / `WirekitLocalThemeComponentFactory`: fluent factories, including app-local theme resolution
+- `WirekitUITableUtil`, `WirekitAccordionUtil`, `WirekitTabsUtil`: helpers that build complete component trees from plain arrays
 
 For the full mechanics (theming file format, serialization, the Blade rendering pipeline, helpers) see the [Laravel Backend Components documentation](https://github.com/juaniquillo/backend-component-docs).
 
@@ -133,9 +134,73 @@ $button = WirekitComponentFactory::make(WirekitComponentEnum::BUTTON)
 
 Theme files live in your app's `resources/views/_themes/tailwind/` directory (one Blade file per theme group returning a variant array), resolved through the local theme factories.
 
+### Utilities
+
+Helpers build complete component trees from plain arrays. Cells and bodies accept plain values, component instances, `CellBag` objects (for per-cell themes and attributes), or `['content' => …, 'theme' => …, 'attributes' => …]` arrays.
+
+#### Tables
+
+`WirekitUITableUtil` builds a complete `<x-wirekit::table>` tree (`table.head`/`table.row`/`table.th`, `table.body`/`table.row`/`table.td`) from head/body arrays:
+
+```php
+use Juaniquillo\BackendComponents\Utils\CellBag;
+use Juaniquillo\WirekitBackendComponents\Utils\WirekitUITableUtil;
+use Juaniquillo\WirekitBackendComponents\WirekitBackendComponent;
+use Juaniquillo\WirekitBackendComponents\WirekitComponentEnum;
+
+$table = WirekitUITableUtil::make(
+    head: ['Customer', 'Status'],
+    body: [
+        [
+            'Lindsey Aminoff',
+            new CellBag(
+                content: (new WirekitBackendComponent(WirekitComponentEnum::BADGE))->setContent('Paid'),
+                attributes: ['intent' => 'success'],
+            ),
+        ],
+    ],
+)
+    ->setTableAttributes(['id' => 'customers', 'compact' => true])
+    ->getComponent();
+```
+
+Per-section themes are available via `setTableThemes()`, `setThThemes()`, `setTrThemes()`, and `setTdThemes()`; scalar table attributes travel as attributes and richer values (such as WireKit's boolean table props) as props.
+
+#### Accordion
+
+`WirekitAccordionUtil` builds an `accordion` tree from items keyed by their WireKit item id. Titles travel as the item's `title` prop; any item can start `open`:
+
+```php
+use Juaniquillo\WirekitBackendComponents\Utils\WirekitAccordionUtil;
+
+$accordion = WirekitAccordionUtil::make(
+    items: [
+        'shipping' => ['title' => 'Shipping', 'content' => 'Ships in 2–3 days.', 'open' => true],
+        'returns' => ['title' => 'Returns', 'content' => '30-day returns.'],
+    ],
+    mode: 'multiple',
+)->getComponent();
+```
+
+#### Tabs
+
+`WirekitTabsUtil` builds the panel-less, server-selected `tabs.list` / `tabs.tab` bar. The `selected` key defaults to the first tab; panels are your own markup (see Limitations):
+
+```php
+use Juaniquillo\WirekitBackendComponents\Utils\WirekitTabsUtil;
+
+$tabs = WirekitTabsUtil::make(
+    tabs: [
+        'overview' => ['label' => 'Overview', 'href' => '/settings/overview'],
+        'billing' => ['label' => 'Billing', 'badge' => 2, 'badgeIntent' => 'danger'],
+    ],
+    selected: 'billing',
+)->getComponent();
+```
+
 ### Limitations
 
-- Only the default slot is supported: content set with `setContent()` / `setContents()` becomes the component's default slot. Named slots (for example a button's `iconLeft` / `iconRight`) have no factory API yet.
+- Only the default slot is supported: content set with `setContent()` / `setContents()` becomes the component's default slot. Named slots (for example a button's `iconLeft` / `iconRight`, a modal's `trigger`, or a tab panel) have no factory API yet. Consequently there is no overlay utility: WireKit's modal/drawer/alert-dialog triggers live in a named slot outside the panel, so a trigger built through the default slot would render inside the dialog. `WirekitTabsUtil` likewise builds only the server-selected tab bar, without panels.
 - The `wirekit::` context is hardcoded, matching the default `wirekit.prefix` configuration. A custom `wirekit.prefix` in your app is not supported.
 
 ## Testing
