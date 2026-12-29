@@ -4,6 +4,20 @@ declare(strict_types=1);
 
 namespace Juaniquillo\WirekitBackendComponents;
 
+/**
+ * Every public component shipped by pushery/wirekit.
+ *
+ * Values are dotted WireKit component names, so a case can be passed
+ * straight to `WirekitBackendComponent`:
+ *
+ *     new WirekitBackendComponent(WirekitComponentEnum::BUTTON);
+ *
+ * Internal `partials.*` views are not part of this enum. The standalone
+ * `button-group` component is BUTTON_GROUP; its `button.group`
+ * sub-component is BUTTON_SUB_GROUP.
+ *
+ * Regenerate with: composer components:enum
+ */
 enum WirekitComponentEnum: string
 {
     case ACCORDION = 'accordion';
@@ -44,17 +58,17 @@ enum WirekitComponentEnum: string
     case BULK_SELECTION = 'bulk-selection';
     case BULK_SELECTION_TOGGLE = 'bulk-selection.toggle';
     case BUTTON = 'button';
-    case BUTTON_SUB_GROUP = 'button.group';
     // button (button-group is the standalone component; button.group is its sub-component)
     case BUTTON_GROUP = 'button-group';
+    case BUTTON_SUB_GROUP = 'button.group';
     case CALENDAR = 'calendar';
     case CALLOUT = 'callout';
     case CAPTCHA = 'captcha';
     case CARD = 'card';
+    case CARD_STACK = 'card-stack';
     case CARD_BODY = 'card.body';
     case CARD_FOOTER = 'card.footer';
     case CARD_HEADER = 'card.header';
-    case CARD_STACK = 'card-stack';
     case CAROUSEL = 'carousel';
     case CAROUSEL_SLIDE = 'carousel.slide';
     case CART_ITEM = 'cart-item';
@@ -296,15 +310,15 @@ enum WirekitComponentEnum: string
     case TEXTAREA = 'textarea';
     case THEME_CONTROLLER = 'theme-controller';
     case TICKER = 'ticker';
+    case TIME_PICKER = 'time-picker';
     case TIMELINE = 'timeline';
     case TIMELINE_ITEM = 'timeline.item';
-    case TIME_PICKER = 'time-picker';
     case TIRE_LABEL = 'tire-label';
     case TOAST_REGION = 'toast-region';
     case TOGGLE = 'toggle';
     case TOGGLE_BUTTON = 'toggle-button';
-    case TOOLBAR = 'toolbar';
     case TOOL_CALL = 'tool-call';
+    case TOOLBAR = 'toolbar';
     case TOOLTIP = 'tooltip';
     case TOUR = 'tour';
     case TOUR_STEP = 'tour.step';
