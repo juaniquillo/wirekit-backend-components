@@ -11,19 +11,23 @@ use Juaniquillo\WirekitBackendComponents\WirekitBackendComponent;
 use Juaniquillo\WirekitBackendComponents\WirekitComponentEnum;
 
 /**
- * Builds a WireKit server-selected tab bar (the panel-less
- * tabs.list / tabs.tab pair) from a tabs array.
+ * Builds WireKit tabs from a tabs array, in one of two modes:
  *
- * WireKit's full `tabs` component wires panels through named slots,
- * which this adapter cannot fill yet, so this util builds the tab bar
- * only: selection arrives from the server as the `selected` prop and
- * the panels are the caller's own markup. The `selected` key defaults
- * to the first tab.
+ * - Tab bar (no tab carries `content`): the panel-less
+ *   tabs.list / tabs.tab pair. Selection arrives from the server as
+ *   the `selected` prop and the panels are the caller's own markup.
+ * - Panelled (any tab carries `content`): the full `tabs` root with
+ *   its `items` records and one named panel slot per tab key. The
+ *   `selected` key seeds both the `default` and `active` props.
+ *   Per-tab `href` and `disabled` belong to the tab-bar pair and are
+ *   ignored in this mode.
+ *
+ * The `selected` key defaults to the first tab in both modes.
  */
 final readonly class WirekitTabsUtil
 {
     /**
-     * @param  array<string|int, array{label: string|BackendComponent, href?: string, disabled?: bool, icon?: string, badge?: string|int, badgeIntent?: string}>  $tabs
+     * @param  array<string|int, array{label: string|BackendComponent, href?: string, disabled?: bool, icon?: string, badge?: string|int, badgeIntent?: string, content?: string|BackendComponent|array<string|int, string|int|BackendComponent>}>  $tabs
      */
     public function __construct(
         private array $tabs,
@@ -33,7 +37,7 @@ final readonly class WirekitTabsUtil
     ) {}
 
     /**
-     * @param  array<string|int, array{label: string|BackendComponent, href?: string, disabled?: bool, icon?: string, badge?: string|int, badgeIntent?: string}>  $tabs
+     * @param  array<string|int, array{label: string|BackendComponent, href?: string, disabled?: bool, icon?: string, badge?: string|int, badgeIntent?: string, content?: string|BackendComponent|array<string|int, string|int|BackendComponent>}>  $tabs
      */
     public static function make(array $tabs, string|int|null $selected = null, string $orientation = 'horizontal', ThemeManager $themeManager = new LocalThemeManager): static
     {
@@ -41,6 +45,16 @@ final readonly class WirekitTabsUtil
     }
 
     public function getComponent(): BackendComponent
+    {
+        return $this->hasPanels() ? $this->panelled() : $this->tabBar();
+    }
+
+    private function hasPanels(): bool
+    {
+        return \array_any($this->tabs, fn (array $tab): bool => \array_key_exists('content', $tab));
+    }
+
+    private function tabBar(): BackendComponent
     {
         $selectedKey = $this->selected ?? \array_key_first($this->tabs);
 
@@ -55,8 +69,38 @@ final readonly class WirekitTabsUtil
             ->setContents($tabs);
     }
 
+    private function panelled(): BackendComponent
+    {
+        $selectedKey = $this->selected ?? \array_key_first($this->tabs);
+
+        $component = (new WirekitBackendComponent(WirekitComponentEnum::TABS, $this->themeManager))
+            ->setAttribute('orientation', $this->orientation)
+            ->setProp('default', $selectedKey)
+            ->setProp('active', $selectedKey);
+
+        $records = [];
+
+        foreach ($this->tabs as $key => $tab) {
+            $record = ['key' => (string) $key, 'label' => $tab['label']];
+
+            foreach (['icon', 'badge', 'badgeIntent'] as $field) {
+                if (isset($tab[$field])) {
+                    $record[$field] = $tab[$field];
+                }
+            }
+
+            $records[] = $record;
+
+            if (\array_key_exists('content', $tab)) {
+                $component->setSlot((string) $key, $tab['content']);
+            }
+        }
+
+        return $component->setProp('items', $records);
+    }
+
     /**
-     * @param  array{label: string|BackendComponent, href?: string, disabled?: bool, icon?: string, badge?: string|int, badgeIntent?: string}  $tab
+     * @param  array{label: string|BackendComponent, href?: string, disabled?: bool, icon?: string, badge?: string|int, badgeIntent?: string, content?: string|BackendComponent|array<string|int, string|int|BackendComponent>}  $tab
      */
     private function tab(array $tab, bool $selected): WirekitBackendComponent
     {

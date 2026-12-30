@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Named-slot support on `WirekitBackendComponent` (`setSlot()` / `getSlot()` / `setSlots()` / `addToSlot()`), rendered through a package utility view and excluded from `toArray()` like props.
+- `WirekitOverlayUtil` for building modal, drawer, and alert-dialog trees, with the trigger in the root's named `trigger` slot.
+- Panelled mode for `WirekitTabsUtil`: tabs carrying `content` build the full `tabs` root with keyed panel slots.
+
 ## [0.2.1] - 2026-12-29
 
 ### Added

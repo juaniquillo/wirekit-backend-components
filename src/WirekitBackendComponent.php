@@ -7,6 +7,7 @@ namespace Juaniquillo\WirekitBackendComponents;
 use BackedEnum;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\View\ComponentAttributeBag;
+use Illuminate\View\Factory;
 use Juaniquillo\BackendComponents\Components\DefaultAttributeBag;
 use Juaniquillo\BackendComponents\Concerns\HasContent;
 use Juaniquillo\BackendComponents\Concerns\HasPath;
@@ -23,6 +24,7 @@ use Juaniquillo\BaseBackendComponent\Contracts\PropsComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\SettingsComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\ThemeComponent;
 use Juaniquillo\BaseBackendComponent\Contracts\ThemeManager;
+use Juaniquillo\WirekitBackendComponents\Concerns\HasSlots;
 
 use function Juaniquillo\BaseBackendComponent\isBackedEnum;
 
@@ -35,10 +37,13 @@ final class WirekitBackendComponent implements BackendComponent, ContentComponen
     use HasPath;
     use HasProps;
     use HasSettings;
+    use HasSlots;
     use IsBackendComponent;
     use IsThemeable;
 
     private const string UTILITY_VIEW = 'backend-component::_utilities.resolve-third-party-component';
+
+    private const string SLOT_UTILITY_VIEW = 'wirekit-backend-components::_utilities.resolve-wirekit-component';
 
     public function __construct(
         private string|BackedEnum $name,
@@ -106,10 +111,43 @@ final class WirekitBackendComponent implements BackendComponent, ContentComponen
         $attributeBag = new ComponentAttributeBag($attributes);
         $content = $this->processContent();
 
-        return \view(self::UTILITY_VIEW)
-            ->with('path', $path)
-            ->with('attributes', $attributeBag)
+        if ($this->getSlots() === []) {
+            return \view(self::UTILITY_VIEW)
+                ->with('path', $path)
+                ->with('attributes', $attributeBag)
+                ->with('content', $content)
+                ->render();
+        }
+
+        $factory = app(Factory::class);
+
+        return $factory->file($factory->getFinder()->find(self::SLOT_UTILITY_VIEW))
+            ->with('viewPath', $this->getViewPath())
+            ->with('componentData', $this->componentData($attributeBag, $attributes))
+            ->with('slots', $this->processSlots())
             ->with('content', $content)
             ->render();
+    }
+
+    /**
+     * Data for the legacy `@component` directive used by the slot utility
+     * view: the attribute bag plus every attribute/prop whose name is a
+     * valid PHP variable name, so `@props` extraction in the target view
+     * sees the same values the `x-dynamic-component` path would pass.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
+    private function componentData(ComponentAttributeBag $attributeBag, array $attributes): array
+    {
+        $data = ['attributes' => $attributeBag];
+
+        foreach ($attributes as $name => $value) {
+            if ($name !== 'attributes' && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string) $name) === 1) {
+                $data[$name] = $value;
+            }
+        }
+
+        return $data;
     }
 }
