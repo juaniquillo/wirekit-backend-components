@@ -79,6 +79,41 @@ it('accepts component instances as labels', function () {
     expect($tabs[0]->getContents())->toBe([$badge]);
 });
 
+it('builds panelled tabs when tabs carry content', function () {
+    $component = WirekitTabsUtil::make(
+        tabs: [
+            'overview' => ['label' => 'Overview', 'content' => 'Overview body'],
+            'settings' => ['label' => 'Settings', 'content' => 'Settings body'],
+        ],
+        selected: 'settings',
+    )->getComponent();
+
+    expect($component->getName())->toBe('tabs')
+        ->and($component->getProp('active'))->toBe('settings')
+        ->and($component->getProp('default'))->toBe('settings')
+        ->and($component->getProp('items'))->toBe([
+            ['key' => 'overview', 'label' => 'Overview'],
+            ['key' => 'settings', 'label' => 'Settings'],
+        ])
+        ->and($component->getSlot('overview'))->toBe('Overview body')
+        ->and($component->getSlot('settings'))->toBe('Settings body');
+});
+
+it('renders panelled tabs to html', function () {
+    $component = WirekitTabsUtil::make(
+        tabs: [
+            'overview' => ['label' => 'Overview', 'content' => 'Overview body'],
+            'settings' => ['label' => 'Settings', 'content' => 'Settings body'],
+        ],
+    )->getComponent();
+
+    $this->blade('{{ $component }}', ['component' => $component])
+        ->assertSee('Overview body')
+        ->assertSee('Settings body')
+        ->assertSee('role="tabpanel"', false)
+        ->assertSee('role="tablist"', false);
+});
+
 it('renders the tab bar to html', function () {
     $component = WirekitTabsUtil::make(
         tabs: [

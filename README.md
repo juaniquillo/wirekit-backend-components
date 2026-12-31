@@ -36,7 +36,8 @@ What this package adds on top:
 - `WirekitBackendComponent`: the component class, hardcoded to the `wirekit::` view context
 - `WirekitComponentEnum`: every public WireKit component as a typed case (`BUTTON`, `CARD_BODY`, `ACCORDION_ITEM`, …)
 - `WirekitComponentFactory` / `WirekitLocalThemeComponentFactory`: fluent factories, including app-local theme resolution
-- `WirekitUITableUtil`, `WirekitAccordionUtil`, `WirekitTabsUtil`: helpers that build complete component trees from plain arrays
+- `WirekitUITableUtil`, `WirekitAccordionUtil`, `WirekitTabsUtil`, `WirekitOverlayUtil`: helpers that build complete component trees from plain arrays
+- Named-slot support (`setSlot()` / `getSlot()` / `setSlots()`) for components whose Blade views read named slots, such as a modal's `trigger` or tab panels
 
 For the full mechanics (theming file format, serialization, the Blade rendering pipeline, helpers) see the [Laravel Backend Components documentation](https://github.com/juaniquillo/backend-component-docs).
 
@@ -123,6 +124,19 @@ $button = (new WirekitBackendComponent(WirekitComponentEnum::BUTTON))
 
 Props merge into the rendered output (winning over attributes on collision) but stay out of `toArray()`, keeping exports JSON-safe and round-trippable.
 
+### Named slots
+
+Some WireKit components read named slots (a modal's `trigger`, tab panels keyed by tab key, a button's `iconLeft` / `iconRight`). Fill them with `setSlot()`, `setSlots()`, or append with `addToSlot()`. Slots are runtime-only like props: they stay out of `toArray()`.
+
+```php
+$modal = (new WirekitBackendComponent(WirekitComponentEnum::MODAL))
+    ->setAttribute('ariaLabel', 'Edit profile')
+    ->setSlot('trigger', (new WirekitBackendComponent(WirekitComponentEnum::BUTTON))->setContent('Edit'))
+    ->setContent('Form fields…');
+```
+
+Most named slots are easier to fill through the utilities below (overlay triggers, tab panels).
+
 ### Themes
 
 Apply Tailwind theme variants with `setTheme()` / `setThemes()`:
@@ -184,7 +198,9 @@ $accordion = WirekitAccordionUtil::make(
 
 #### Tabs
 
-`WirekitTabsUtil` builds the panel-less, server-selected `tabs.list` / `tabs.tab` bar. The `selected` key defaults to the first tab; panels are your own markup (see Limitations):
+`WirekitTabsUtil` builds tabs in one of two modes, chosen by whether any tab carries `content`. The `selected` key defaults to the first tab in both modes.
+
+Without `content`, it builds the panel-less, server-selected `tabs.list` / `tabs.tab` bar; panels are your own markup:
 
 ```php
 use Juaniquillo\WirekitBackendComponents\Utils\WirekitTabsUtil;
@@ -198,9 +214,40 @@ $tabs = WirekitTabsUtil::make(
 )->getComponent();
 ```
 
+When any tab carries `content`, it builds the full `tabs` root instead: labels (plus `icon` / `badge` / `badgeIntent`) become its `items` records, the selected key seeds both the `default` and `active` props, and each `content` fills the panel slot named by its tab key. Per-tab `href` and `disabled` belong to the tab-bar mode and are ignored here:
+
+```php
+$tabs = WirekitTabsUtil::make(
+    tabs: [
+        'overview' => ['label' => 'Overview', 'content' => 'Overview panel'],
+        'billing' => ['label' => 'Billing', 'content' => 'Billing panel'],
+    ],
+)->getComponent();
+```
+
+#### Overlays
+
+`WirekitOverlayUtil` builds a modal, drawer, or alert-dialog tree from content, trigger, title, description, and footer. The trigger travels in the root's named `trigger` slot (plain-text triggers become buttons); modal/drawer descriptions become the first line of the body, since those components have no description part:
+
+```php
+use Juaniquillo\WirekitBackendComponents\Utils\WirekitOverlayUtil;
+use Juaniquillo\WirekitBackendComponents\WirekitComponentEnum;
+
+$modal = WirekitOverlayUtil::make(
+    root: WirekitComponentEnum::MODAL,
+    content: 'Form fields…',
+    trigger: 'Edit profile',
+    title: 'Edit profile',
+    description: 'Make changes below.',
+    footer: 'Save button',
+)->getComponent();
+```
+
+Roots other than `MODAL`, `DRAWER`, and `ALERT_DIALOG` are rejected, as is a drawer trigger: a WireKit drawer trigger is a standalone `drawer.trigger` component that names the drawer, so build that one separately with a matching `name` / `for` pair. Per-section attributes and themes are available via `setRootAttributes()` / `setTriggerAttributes()` / `setContentAttributes()` (content attributes apply to the modal/drawer body part) and the matching `set*Themes()` methods; `setShowCloseButton(false)` drops the modal/drawer header close button.
+
 ### Limitations
 
-- Only the default slot is supported: content set with `setContent()` / `setContents()` becomes the component's default slot. Named slots (for example a button's `iconLeft` / `iconRight`, a modal's `trigger`, or a tab panel) have no factory API yet. Consequently there is no overlay utility: WireKit's modal/drawer/alert-dialog triggers live in a named slot outside the panel, so a trigger built through the default slot would render inside the dialog. `WirekitTabsUtil` likewise builds only the server-selected tab bar, without panels.
+- Named slots are runtime-only: they render through `setSlot()` but are not serialized by `toArray()` (like props), and a drawer trigger cannot be nested in the drawer at all, since WireKit drawers have no trigger slot (build a standalone `drawer.trigger` with a matching `for` / `name` pair).
 - The `wirekit::` context is hardcoded, matching the default `wirekit.prefix` configuration. A custom `wirekit.prefix` in your app is not supported.
 
 ## Testing

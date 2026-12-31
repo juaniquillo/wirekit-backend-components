@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+### Added
+
+- Named-slot support on `WirekitBackendComponent` (`setSlot()` / `getSlot()` / `setSlots()` / `addToSlot()`), via the upstream `SlotsComponent` contract and `HasSlots` traits (base `^0.3.0`, laravel `^0.14.0`); excluded from `toArray()` like props.
+- `WirekitOverlayUtil` for building modal, drawer, and alert-dialog trees, with the trigger in the root's named `trigger` slot.
+- Panelled mode for `WirekitTabsUtil`: tabs carrying `content` build the full `tabs` root with keyed panel slots.
+
 ## [0.2.1] - 2026-12-29
 
 ### Added
