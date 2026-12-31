@@ -36,6 +36,7 @@ What this package adds on top:
 - `WirekitBackendComponent`: the component class, hardcoded to the `wirekit::` view context
 - `WirekitComponentEnum`: every public WireKit component as a typed case (`BUTTON`, `CARD_BODY`, `ACCORDION_ITEM`, …)
 - `WirekitComponentFactory` / `WirekitLocalThemeComponentFactory`: fluent factories, including app-local theme resolution
+- `WirekitIconUtil` / `WirekitIconEnum`: preset-agnostic icon builder plus the generated heroicons alias enum
 - `WirekitUITableUtil`, `WirekitAccordionUtil`, `WirekitTabsUtil`, `WirekitOverlayUtil`: helpers that build complete component trees from plain arrays
 - Named-slot support (`setSlot()` / `getSlot()` / `setSlots()`) for components whose Blade views read named slots, such as a modal's `trigger` or tab panels
 
@@ -105,11 +106,14 @@ $themed = WirekitLocalThemeComponentFactory::make(WirekitComponentEnum::BUTTON)
 
 ### Icons
 
-Use the `icon` component with the icon name as an attribute (requires an icon set in your app, see Requirements):
+WireKit resolves semantic icon aliases through the preset configured in your app (heroicons by default). `WirekitIconUtil` builds the `icon` component from an alias string (any preset) or a `WirekitIconEnum` case (heroicons preset aliases, generated with `composer icons:enum`); `size` accepts `xs` to `2xl`. Rendering requires `blade-ui-kit/blade-icons` plus an icon set in your app (see Requirements):
 
 ```php
-$icon = (new WirekitBackendComponent(WirekitComponentEnum::ICON))
-    ->setAttribute('name', 'heroicon-o-check');
+use Juaniquillo\WirekitBackendComponents\Utils\WirekitIconUtil;
+use Juaniquillo\WirekitBackendComponents\WirekitIconEnum;
+
+$icon = WirekitIconUtil::make(WirekitIconEnum::CHECK, size: 'sm');
+$custom = WirekitIconUtil::make('my-custom-alias'); // other presets
 ```
 
 ### Props
