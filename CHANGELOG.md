@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-31
+
+### Added
+
+- `WirekitIconUtil` for building WireKit `icon` components from semantic aliases (any preset) or enum cases, with optional `size`.
+- `WirekitIconEnum` with a typed case for every alias in WireKit's heroicons preset, generated with `composer icons:enum`.
+
+### Fixed
+
+- README icon example used a Blade Icons identifier where WireKit expects a semantic preset alias.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added

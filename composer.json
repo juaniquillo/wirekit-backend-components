@@ -28,6 +28,8 @@
         "pushery/wirekit": "^2.0"
     },
     "require-dev": {
+        "blade-ui-kit/blade-heroicons": "^2.7",
+        "blade-ui-kit/blade-icons": "^1.11",
         "larastan/larastan": "^3.9",
         "laravel/pint": "^1.29",
         "orchestra/testbench": "^10.0||^11.0",
@@ -65,6 +67,7 @@
             "@php vendor/bin/testbench serve --ansi"
         ],
         "components:enum": "@php bin/generate-wirekit-component-enum.php",
+        "icons:enum": "@php bin/generate-wirekit-icon-enum.php",
         "lint": "vendor/bin/pint --parallel",
         "lint:check": "vendor/bin/pint --parallel --test",
         "analyse": "vendor/bin/phpstan analyse --memory-limit=1G",

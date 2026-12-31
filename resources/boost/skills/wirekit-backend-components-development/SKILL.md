@@ -50,6 +50,8 @@ composer test:unit  # Pest only
 - Prefer constructor injection and Laravel contracts; only reach for facades in the workbench.
 - Do not use `dd()`, `ddd()`, `env()` or `exit()` anywhere — `ArchTest` fails.
 - New public behaviour needs a feature test and a `CHANGELOG.md` entry under `## [Unreleased]`.
+- Named slots are upstreamed (`SlotsComponent` contract + Laravel `HasSlots` trait, runtime-only like props); keep `WirekitBackendComponent` slotted rendering on the shared bag channel, and remember drawers have no trigger slot in WireKit.
+- Icons are preset-agnostic semantic aliases via `WirekitIconUtil` (string or `WirekitIconEnum` case); never pass Blade Icons identifiers as the icon `name`, and never bundle glyphs — `blade-icons` + a preset are consuming-app requirements (dev-only here for render tests).
 
 ## Adding a class
 

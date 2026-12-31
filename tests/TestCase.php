@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Juaniquillo\WirekitBackendComponents\Tests;
 
+use BladeUI\Heroicons\BladeHeroiconsServiceProvider;
+use BladeUI\Icons\BladeIconsServiceProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ViewErrorBag;
@@ -30,6 +32,8 @@ abstract class TestCase extends Orchestra
     {
         return [
             LivewireServiceProvider::class,
+            BladeIconsServiceProvider::class,
+            BladeHeroiconsServiceProvider::class,
             WireKitServiceProvider::class,
             BackendComponentsServiceProvider::class,
             WirekitBackendComponentsServiceProvider::class,
