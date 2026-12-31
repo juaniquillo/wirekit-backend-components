@@ -1,10 +1,10 @@
 # Wirekit Backend Components
 
-<p >
-    <a href="https://packagist.org/packages/juaniquillo/wirekit-backend-components"><img src="https://img.shields.io/packagist/v/juaniquillo/wirekit-backend-components.svg?style=flat-square" alt="Packagist"></a>
-    <a href="https://packagist.org/packages/juaniquillo/wirekit-backend-components"><img src="https://img.shields.io/packagist/php-v/juaniquillo/wirekit-backend-components.svg?style=flat-square" alt="PHP from Packagist"></a>
-    <a href="https://github.com/juaniquillo/wirekit-backend-components/actions/workflows/ci.yml"><img alt="CI status (main)" src="https://img.shields.io/github/actions/workflow/status/juaniquillo/wirekit-backend-components/ci.yml?branch=main&label=CI&style=flat-square"></a>
-</p>
+
+<a href="https://packagist.org/packages/juaniquillo/wirekit-backend-components"><img src="https://img.shields.io/packagist/v/juaniquillo/wirekit-backend-components.svg?style=flat-square" alt="Packagist"></a>
+<a href="https://packagist.org/packages/juaniquillo/wirekit-backend-components"><img src="https://img.shields.io/packagist/php-v/juaniquillo/wirekit-backend-components.svg?style=flat-square" alt="PHP from Packagist"></a>
+[![CI](https://github.com/juaniquillo/wirekit-backend-components/actions/workflows/ci.yml/badge.svg)](https://github.com/juaniquillo/wirekit-backend-components/actions/workflows/ci.yml)
+
 
 Build [WireKit](https://wirekit.app) interfaces from PHP. This package lets you compose WireKit components in backend code with content, attributes, and Tailwind themes, and render them anywhere Blade renders.
 
